@@ -1,0 +1,18 @@
+.conference-search {
+  width: min(100%, 24rem);
+}
+
+.conference-card {
+  overflow: hidden;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.conference-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 10%) !important;
+}
+
+.conference-image {
+  height: 210px;
+  object-fit: cover;
+}

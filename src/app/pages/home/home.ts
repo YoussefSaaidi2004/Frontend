@@ -1,41 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Conference } from '../../models/conference';
+import { ConferenceService } from '../../services/conference.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
-  searchTerm = '';
+  private readonly conferenceService = inject(ConferenceService);
 
-  conferences: Conference[] = [
-    new Conference(
-      1,
-      'Sommet de l’innovation',
-      'Cité de la Culture, Tunis',
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80',
-      120,
-      45
-    ),
-    new Conference(
-      2,
-      'Conférence Tech & Intelligence artificielle',
-      'Centre de congrès, Sousse',
-      'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
-      80,
-      80
-    ),
-    new Conference(
-      3,
-      'Forum de l’entrepreneuriat',
-      'Hôtel Laico, Tunis',
-      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80',
-      200,
-      132
-    ),
-  ];
+  searchTerm = '';
+  conferences: Conference[] = this.conferenceService.getConferences();
 
   get filteredConferences(): Conference[] {
     const term = this.searchTerm.trim().toLocaleLowerCase();
@@ -55,8 +34,6 @@ export class Home {
   }
 
   participate(conference: Conference): void {
-    if (conference.placesDisponibles > 0) {
-      conference.placeReservee += 1;
-    }
+    this.conferenceService.participate(conference);
   }
 }

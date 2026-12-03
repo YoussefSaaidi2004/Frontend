@@ -1,0 +1,5 @@
+.detail-image {
+  min-height: 260px;
+  max-height: 440px;
+  object-fit: cover;
+}

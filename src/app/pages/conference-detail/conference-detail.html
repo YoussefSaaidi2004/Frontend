@@ -1,0 +1,107 @@
+<section aria-labelledby="conference-detail-title">
+  <div class="mb-4">
+    <a routerLink="/home" class="btn btn-outline-secondary btn-sm">
+      ← Retour aux conférences
+    </a>
+  </div>
+
+  @if (conference(); as conf) {
+    <article class="card detail-card border-0 shadow-sm overflow-hidden">
+      <div class="row g-0">
+        <div class="col-lg-5">
+          <img
+            [src]="conf.image"
+            [alt]="'Participants à la conférence ' + conf.nom"
+            class="detail-image w-100 h-100"
+          />
+        </div>
+
+        <div class="col-lg-7">
+          <div class="card-body p-4 p-lg-5 d-flex flex-column h-100">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <span class="badge text-bg-primary">Conférence #{{ conf.id }}</span>
+              <span
+                class="badge"
+                [class.text-bg-success]="conf.placesDisponibles > 0"
+                [class.text-bg-danger]="conf.placesDisponibles === 0"
+              >
+                {{ conf.placesDisponibles === 0 ? 'Complet' : 'Places disponibles' }}
+              </span>
+            </div>
+
+            <h1 id="conference-detail-title" class="h2 mb-2">{{ conf.nom }}</h1>
+            <p class="text-muted mb-4">{{ conf.adresse }}</p>
+
+            <div class="row g-3 mb-4">
+              <div class="col-4">
+                <div class="p-3 bg-light rounded-3 text-center">
+                  <div class="small text-muted">Capacité max</div>
+                  <div class="fs-4 fw-bold">{{ conf.placeMaximale }}</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-3 bg-light rounded-3 text-center">
+                  <div class="small text-muted">Réservées</div>
+                  <div class="fs-4 fw-bold">{{ conf.placeReservee }}</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-3 bg-light rounded-3 text-center">
+                  <div class="small text-muted">Disponibles</div>
+                  <div class="fs-4 fw-bold text-primary">{{ conf.placesDisponibles }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Taux de remplissage</span>
+                <span>{{ getOccupancyPercentage(conf) }}%</span>
+              </div>
+              <div
+                class="progress"
+                role="progressbar"
+                aria-label="Taux de remplissage"
+                [attr.aria-valuenow]="getOccupancyPercentage(conf)"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <div
+                  class="progress-bar"
+                  [class.bg-danger]="conf.placesDisponibles === 0"
+                  [style.width.%]="getOccupancyPercentage(conf)"
+                ></div>
+              </div>
+            </div>
+
+            <div class="mt-auto d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <p class="mb-0">
+                <span class="fw-bold">{{ conf.placesDisponibles }}</span>
+                {{ conf.placesDisponibles === 1 ? 'place disponible' : 'places disponibles' }}
+              </p>
+
+              <button
+                type="button"
+                class="btn btn-primary px-4"
+                [disabled]="conf.placesDisponibles === 0"
+                (click)="participate(conf)"
+              >
+                {{ conf.placesDisponibles === 0 ? 'Complet' : 'Participer' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  } @else {
+    <div class="card border-0 shadow-sm p-5 text-center" role="status">
+      <h1 id="conference-detail-title" class="h3 mb-2">Conférence introuvable</h1>
+      <p class="text-muted mb-4">
+        Aucune conférence ne correspond à l’identifiant demandé.
+      </p>
+      <div>
+        <a routerLink="/home" class="btn btn-primary">Voir toutes les conférences</a>
+      </div>
+    </div>
+  }
+</section>

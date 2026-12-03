@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Home } from './home';
 
 describe('Home', () => {
@@ -8,6 +9,7 @@ describe('Home', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Home],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Home);
@@ -20,6 +22,7 @@ describe('Home', () => {
 
     expect(cards.length).toBe(3);
     expect(cards[0].textContent).toContain('75');
+    expect(cards[0].querySelector('a')?.getAttribute('href')).toBe('/conferences/1');
     expect(cards[1].querySelector('button').disabled).toBe(true);
   });
 

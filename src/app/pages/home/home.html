@@ -33,19 +33,24 @@
               <h2 class="h5 card-title">{{ conference.nom }}</h2>
               <p class="text-muted mb-4">{{ conference.adresse }}</p>
 
-              <div class="mt-auto d-flex justify-content-between align-items-center gap-3">
+              <div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <p class="mb-0">
                   <span class="fw-bold">{{ conference.placesDisponibles }}</span>
                   {{ conference.placesDisponibles === 1 ? 'place disponible' : 'places disponibles' }}
                 </p>
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  [disabled]="conference.placesDisponibles === 0"
-                  (click)="participate(conference)"
-                >
-                  {{ conference.placesDisponibles === 0 ? 'Complet' : 'Participer' }}
-                </button>
+                <div class="d-flex gap-2">
+                  <a [routerLink]="['/conferences', conference.id]" class="btn btn-outline-primary">
+                    Détails
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="conference.placesDisponibles === 0"
+                    (click)="participate(conference)"
+                  >
+                    {{ conference.placesDisponibles === 0 ? 'Complet' : 'Participer' }}
+                  </button>
+                </div>
               </div>
             </div>
           </article>

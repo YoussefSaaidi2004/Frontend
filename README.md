@@ -23,7 +23,8 @@ mvn spring-boot:run
 Then start this Angular application with `npm start`. The development server proxies `/api`
 requests to `http://localhost:8400`, so the frontend can load conferences and submit reservations
 without browser CORS configuration. The backend uses an in-memory H2 database and reloads its
-sample data when restarted.
+sample data when restarted. For a direct local API URL instead of the proxy, copy `.env.example`
+to `.env`; `npm start` and `npm run build` load `API_BASE_URL` from that file.
 
 ## Vercel frontend with a local backend (ngrok)
 
@@ -45,10 +46,11 @@ ngrok http 8400
 ```
 
 Copy the HTTPS forwarding URL from ngrok. In Vercel project settings, add the environment variable
-`API_BASE_URL` with the value `https://your-ngrok-host.ngrok-free.app/api`, then redeploy. The
-`vercel.json` config builds the Angular app and routes SPA pages correctly. The build fails on
-Vercel if `API_BASE_URL` is missing. If ngrok gives you a different URL after restarting, update
-the Vercel variable and redeploy.
+`API_BASE_URL` with the value `https://your-ngrok-host.ngrok-free.app/api` for every environment you
+deploy (Production and Preview), then redeploy. The Vercel environment variable takes priority over
+the local `.env` file. The `vercel.json` config builds the Angular app and routes SPA pages
+correctly. If the variable is missing, the build prints instructions explaining how to set it. If
+ngrok gives you a different URL after restarting, update the Vercel variable and redeploy.
 
 The tunnel makes this unauthenticated demo API publicly reachable; CORS is not authentication.
 Use sample data only. The H2 database is in memory, so it is not persistent.

@@ -1,48 +1,34 @@
-import { Injectable } from '@angular/core';
-import { Conference } from '../models/conference';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import { Conference, ConferenceResponse } from '../models/conference';
+import { apiBaseUrl } from '../runtime-config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ConferenceService {
-  private readonly conferences: Conference[] = [
-    new Conference(
-      1,
-      'Sommet de l’innovation',
-      'Cité de la Culture, Tunis',
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80',
-      120,
-      45
-    ),
-    new Conference(
-      2,
-      'Conférence Tech & Intelligence artificielle',
-      'Centre de congrès, Sousse',
-      'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
-      80,
-      80
-    ),
-    new Conference(
-      3,
-      'Forum de l’entrepreneuriat',
-      'Hôtel Laico, Tunis',
-      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80',
-      200,
-      132
-    ),
-  ];
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${apiBaseUrl}/conferences`;
+  private readonly requestOptions = {
+    headers: new HttpHeaders({ 'ngrok-skip-browser-warning': 'true' }),
+  };
 
-  getConferences(): Conference[] {
-    return this.conferences;
+  getConferences(): Observable<Conference[]> {
+    return this.http
+      .get<ConferenceResponse[]>(this.apiUrl, this.requestOptions)
+      .pipe(map((conferences) => conferences.map(Conference.fromResponse)));
   }
 
-  getConferenceById(id: number): Conference | undefined {
-    return this.conferences.find((conference) => conference.id === id);
+  getConferenceById(id: number): Observable<Conference> {
+    return this.http
+      .get<ConferenceResponse>(`${this.apiUrl}/${id}`, this.requestOptions)
+      .pipe(map(Conference.fromResponse));
   }
 
-  participate(conference: Conference): void {
-    if (conference.placesDisponibles > 0) {
-      conference.placeReservee += 1;
-    }
+  reserve(id: number): Observable<Conference> {
+    return this.http
+      .post<ConferenceResponse>(`${this.apiUrl}/${id}/reservations`, {}, this.requestOptions)
+      .pipe(map(Conference.fromResponse));
   }
 }

@@ -12,6 +12,47 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Backend connection
+
+Start the Spring Boot backend from `../conference-backend`:
+
+```bash
+mvn spring-boot:run
+```
+
+Then start this Angular application with `npm start`. The development server proxies `/api`
+requests to `http://localhost:8400`, so the frontend can load conferences and submit reservations
+without browser CORS configuration. The backend uses an in-memory H2 database and reloads its
+sample data when restarted.
+
+## Vercel frontend with a local backend (ngrok)
+
+Vercel cannot reach `localhost` on your PC. To use the PC backend for a demo, keep the PC, Spring
+Boot, and ngrok running. In PowerShell, start Spring Boot with the exact Vercel origin allowed and
+the H2 console disabled:
+
+```powershell
+$env:APP_CORS_ALLOWED_ORIGINS = "http://localhost:4200,https://your-app.vercel.app"
+$env:SPRING_H2_CONSOLE_ENABLED = "false"
+cd ..\conference-backend
+mvn spring-boot:run
+```
+
+In another terminal, expose port 8400:
+
+```powershell
+ngrok http 8400
+```
+
+Copy the HTTPS forwarding URL from ngrok. In Vercel project settings, add the environment variable
+`API_BASE_URL` with the value `https://your-ngrok-host.ngrok-free.app/api`, then redeploy. The
+`vercel.json` config builds the Angular app and routes SPA pages correctly. The build fails on
+Vercel if `API_BASE_URL` is missing. If ngrok gives you a different URL after restarting, update
+the Vercel variable and redeploy.
+
+The tunnel makes this unauthenticated demo API publicly reachable; CORS is not authentication.
+Use sample data only. The H2 database is in memory, so it is not persistent.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
